@@ -10,7 +10,7 @@
 | [keiba-paper](keiba-paper/) | 競馬ペーパー版。仮想資金のみで買い目戦略の回収率を実測するアプリ（馬券購入機能なし） |
 | [music-player](music-player/) | 音楽プレイヤー。ブラウザから選曲し、端末本体（Bluetoothスピーカー含む）で再生 |
 | [team-tasks](team-tasks/) | チームタスク。担当者の色で分かる共有タスク管理（ESP32ボード用スケッチ付き） |
-| [shopping-memo](shopping-memo/) | shopmemo。家族で共有する買い物メモ |
+| [shopping-memo](shopping-memo/) | shopmemo。共有可の買い物メモ |
 | [file-box](file-box/) | ファイル置き場。ブラウザでファイルの一覧・アップロード・ダウンロード |
 | [battery-monitor](battery-monitor/) | 温度・電池。バッテリー温度と残量の表示・記録 |
 | [status-board](status-board/) | 稼働状況。Android端末（Termux）のサービス稼働と端末状態の一覧 |
