@@ -30,7 +30,7 @@
 - `music-player` は再生にmpv、音量に `termux-volume`（Termux:API）を使います。曲フォルダの既定は `~/storage/shared/Music` で、環境変数で変更できます。
 - `file-box` の公開フォルダ既定は `~/storage/shared` で、環境変数で変更できます。
 - ポート番号の既定値は各README参照。環境変数や引数で変更できます。
-- `app-hub` と `status-board` の初期アプリ一覧は作者環境の例です。自分の環境に合わせて編集してください。
+- `app-hub` と `status-board` の初期一覧には、汎用的な例が1〜2件だけ入っています。自分の環境に合わせて書き換えてください。
 
 ## 利用上の注意
 

@@ -35,93 +35,22 @@ COOKIE_MAX_AGE = 30 * 24 * 3600  # 30日
 CONFIG_LOCK = threading.Lock()
 
 DEFAULT_APPS = [
+    # 例です。自分のアプリに合わせて書き換えてください（設定ファイル hub_config.json でも変更できます）。
     {
-        "id": "desk-performance",
-        "genre": "トレード・記録",
-        "name": "Overnight Desk 成績",
-        "desc": "残高の推移・日ごとの損益・勝率・取引履歴",
-        "port": 8804,
-        "path": "/",
-        "gate": False,
-    },
-    {
-        "id": "battery",
-        "genre": "監視・状態",
-        "name": "温度・電池",
-        "desc": "バッテリー温度と残量、直近24時間の推移",
-        "port": 8803,
-        "path": "/",
-        "gate": False,
-    },
-    {
-        "id": "filebox",
-        "genre": "ファイル",
-        "name": "ファイル置き場",
-        "desc": "ブラウザでアップロード・ダウンロード（共有ストレージ）",
-        "port": 8801,
-        "path": "/",
-        "gate": False,
-    },
-    {
-        "id": "teamtasks",
-        "genre": "日常",
-        "name": "チームタスク",
-        "desc": "誰がどれをやっているかが見えるタスク管理",
-        "port": 8790,
-        "path": "/",
-        "gate": False,
-    },
-    {
-        "id": "shopmemo",
-        "genre": "日常",
-        "name": "shopmemo",
-        "desc": "家族の買い物メモ",
-        "port": 8802,
-        "path": "/",
-        "gate": False,
-    },
-    {
-        "id": "uptimekuma",
-        "genre": "監視・状態",
-        "name": "Uptime Kuma",
-        "desc": "常駐アプリの稼働監視・落ちたら通知",
-        "port": 8806,
-        "path": "/",
-        "gate": False,
-    },
-    {
-        "id": "keiba",
-        "genre": "トレード・記録",
-        "name": "競馬ペーパー版",
-        "desc": "仮想資金で戦略5台の回収率・的中率を記録",
-        "port": 8807,
-        "path": "/",
-        "gate": False,
-    },
-    {
-        "id": "saihaza",
-        "genre": "ゲーム",
-        "name": "リアル災ハザ",
-        "desc": "1〜4人マルチの災害ハザードゲーム",
-        "port": 8780,
-        "path": "/",
-        "gate": False,
-    },
-    {
-        "id": "webdav",
-        "genre": "ファイル",
-        "name": "WebDAV",
-        "desc": "共有ストレージ（PCのZドライブ等から接続）",
+        "id": "sample-app",
+        "genre": "サンプル",
+        "name": "サンプルアプリ",
+        "desc": "例: 自分のWebアプリへのリンク（ポート番号は例示）",
         "port": 8080,
         "path": "/",
         "gate": False,
     },
     {
-        "id": "music",
-        "genre": "メディア",
-        "name": "音楽プレイヤー",
-        "desc": "Android端末で音楽を再生（Bluetooth出力対応）",
-        "port": 8808,
+        "id": "sample-memo",
+        "genre": "日常",
+        "name": "サンプルメモ",
+        "desc": "例: 家族で使うメモアプリ（ポート番号は例示）",
+        "port": 8081,
         "path": "/",
         "gate": False,
     },
@@ -129,7 +58,7 @@ DEFAULT_APPS = [
 
 # ジャンルの表示順（ここにないジャンルは後ろに名前順で並ぶ）。
 # ジャンルは固定ではなく、画面の並び替えモードで自由に変更・追加できる。
-GENRE_ORDER = ["日常", "メディア", "ゲーム", "ファイル", "監視・状態", "トレード・記録"]
+GENRE_ORDER = ["日常", "サンプル"]  # 例。ジャンルは画面の編集モードで自由に変更・追加できます
 # 設定に genre が無い既存アプリへの既定の割り当て（id基準）。
 DEFAULT_GENRES = {app["id"]: app["genre"] for app in DEFAULT_APPS}
 FALLBACK_GENRE = "その他"
@@ -325,6 +254,9 @@ border-radius:9px;border:1px solid #2b3644;background:#111418;color:#e8ecf1}
 button.small{width:auto;font-size:13px;padding:9px 14px;border-radius:9px;
 background:#2b3644;color:#e8ecf1;font-weight:600;cursor:pointer}
 button.small:active{background:#35455a}
+.empty{color:#9aa7b4;font-size:14px;line-height:1.7}
+.empty code{background:#111418;border:1px solid #2b3644;border-radius:6px;padding:1px 6px;font-size:12px}
+.empty pre{background:#111418;border:1px solid #2b3644;border-radius:10px;padding:12px;overflow-x:auto;font-size:12px;line-height:1.6;color:#c7d2de}
 """
 
 
@@ -986,6 +918,23 @@ class Handler(BaseHTTPRequestHandler):
                 for g in genres
             )
         )
+        empty_note = ""
+        if not cfg["apps"]:
+            empty_note = (
+                '<div class="card empty"><div class="name">アプリがありません</div>'
+                "<p>設定ファイル <code>hub_config.json</code> の <code>apps</code> に、"
+                "自分のアプリを追加してください。例:</p>"
+                "<pre>{\n"
+                '  "id": "my-app",\n'
+                '  "genre": "日常",\n'
+                '  "name": "自分のアプリ",\n'
+                '  "desc": "説明文",\n'
+                '  "port": 8080,\n'
+                '  "path": "/",\n'
+                '  "gate": false\n'
+                "}</pre>"
+                "<p>保存してページを再読み込みすると、一覧に表示されます。</p></div>"
+            )
         body = (
             "<h1>アプリ入口</h1>"
             '<p class="sub">タップでアプリへ飛びます。状態は自動で更新されます。'
@@ -999,6 +948,7 @@ class Handler(BaseHTTPRequestHandler):
             '<span class="save-state" id="saveState" aria-live="polite"></span>'
             "</div>"
             '<div id="cards">'
+            + empty_note
             + "".join(sections)
             + "</div>"
             + INDEX_JS

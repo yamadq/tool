@@ -8,7 +8,7 @@ Android端末（Termux）で今何が動いているかを確認するWebアプ�
 - 端末の状態: 温度、電池残量と充電状態、メモリ、ストレージ、稼働時間、負荷
 - 5秒ごとに自動更新します
 
-サービスはtmuxセッション名で判別します。既知のセッションは表示名・説明・ポートを持ち、未知のセッションもそのまま一覧に出ます。既知のサービスが止まっている場合は「停止中」と表示されます。SSHとRemoteTailはtmux外のサービスとしてポート応答で確認します。
+サービスはtmuxセッション名で判別します。初期状態では汎用的な例（サンプルアプリ、サンプル常駐処理の2件）が `server.py` の `KNOWN` に入っているので、自分のセッション名・表示名・説明・ポートに書き換えてください。`KNOWN` に無いセッションもそのまま一覧に出ます。既知のサービスが止まっている場合は「停止中」と表示されます。tmux外のサービスは `EXTRA` に追加するとポート応答で確認します（初期状態では空です）。表示するサービスが無い場合は、画面にその旨と追加方法が表示されます。
 
 自動起動の判定は自動起動スクリプトからセッション名だけを読み取ります（起動コマンドの中身は表示しません）。公開中の判定は `tailscale funnel status` の結果から取得します。
 
@@ -33,7 +33,6 @@ STATUS_HOST=<端末のアドレス> STATUS_PORT=8805 python3 server.py
 | `STATUS_START_ALL` | `~/start-all.sh` | 自動起動スクリプト |
 | `STATUS_TAILSCALE_BIN` | `~/tailscale-cli/tailscale` | tailscale CLI |
 | `STATUS_TAILSCALE_SOCK` | `~/tailscale-cli/tailscaled.sock` | tailscaled ソケット |
-| `STATUS_DESK_VARIANTS` | `~/overnight-desk/instances/variants.json` | Overnight Desk各台の条件分け（説明欄に表示） |
 
 温度・電池は `termux-battery-status` が使える環境で表示されます。
 

@@ -35,54 +35,18 @@ TS_SOCK = os.path.expanduser(
 
 # tmuxセッション名 -> 表示名・説明・ポート（ポートなしは None）
 KNOWN = {
-    "desk1": ("Overnight Desk 1台目", "ペーパー運用（一日中運転）", None),
-    "desk2": ("Overnight Desk 2台目", "ペーパー運用（一日中運転）", None),
-    "desk3": ("Overnight Desk 3台目", "ペーパー運用（一日中運転）", None),
-    "desk4": ("Overnight Desk 4台目", "ペーパー運用（一日中運転）", None),
-    "desk5": ("Overnight Desk 5台目", "ペーパー運用（一日中運転）", None),
-    "balwatch": ("残高通知", "残高が動いたら通知", None),
-    "watch": ("温度見張り", "高温時の警告・自動停止", None),
-    "tsfunnel": ("公開用Tailscale", "Funnel公開の土台", None),
-    "webdav": ("WebDAV", "共有ストレージのファイル共有", 8080),
-    "saihaza": ("リアル災ハザ", "マルチ版ゲームサーバー", 8780),
-    "teamtasks": ("チームタスク", "チーム共有のタスク管理", 8790),
-    "apphub": ("アプリ入口（ハブ）", "アプリ一覧ページ", 8800),
-    "filebox": ("ファイル置き場", "ブラウザでアップロード・ダウンロード", 8801),
-    "shopmemo": ("shopmemo", "家族の買い物メモ", 8802),
-    "battery": ("温度・電池", "温度記録と残量表示", 8803),
-    "deskperf": ("Overnight Desk 成績", "残高・損益・レポート表示", 8804),
-    "statusboard": ("稼働状況", "この画面", PORT),
+    # 例です。自分のtmuxセッション名に合わせて書き換えてください。
+    # 形式: "セッション名": ("表示名", "説明", ポート番号 or None)
+    "sample-app": ("サンプルアプリ", "例: 自分のWebアプリ（ポート番号は例示）", 8080),
+    "sample-worker": ("サンプル常駐処理", "例: ポートを持たない常駐処理", None),
 }
 # tmux外のサービス（名前, 説明, ポート, HTTP確認するか）
 EXTRA = [
-    ("SSH", "遠隔ログイン", 8022, False),
-    ("RemoteTail", "画面操作", 5555, False),
+    # tmux外のサービスを監視したい場合はここに追加します。
+    # 形式: ("名前", "説明", ポート番号, HTTP確認するか)
+    # 例: ("SSH", "遠隔ログイン", 8022, False),
 ]
 
-
-DESK_VARIANTS = os.path.expanduser(
-    os.environ.get("STATUS_DESK_VARIANTS",
-                   "~/overnight-desk/instances/variants.json")
-)
-
-
-def desk_variant_desc(session):
-    """Overnight Desk各台の条件分け（variants.json）から説明文を作る。"""
-    try:
-        with open(DESK_VARIANTS, encoding="utf-8") as f:
-            v = (json.load(f).get("variants") or {}).get(session)
-    except Exception:
-        v = None
-    if not v:
-        return None
-    s = v.get("settings") or {}
-    parts = []
-    if s.get("scanner_max_h1_change_pct") is not None:
-        parts.append(f"h1上限+{s['scanner_max_h1_change_pct']:g}%")
-    if s.get("executor_dip_pct") is not None:
-        parts.append(f"押し目{s['executor_dip_pct']:g}%")
-    label = v.get("label") or ""
-    return "ペーパー運用・" + label + ("（" + " / ".join(parts) + "）" if parts else "")
 
 
 def run(cmd, timeout=5):
@@ -182,9 +146,6 @@ def services():
     names = list(KNOWN) + [n for n in sessions if n not in KNOWN]
     for name in names:
         label, desc, port = KNOWN.get(name, (name, "", None))
-        variant_desc = desk_variant_desc(name)
-        if variant_desc:
-            desc = variant_desc
         items.append(
             {
                 "id": name,
@@ -423,7 +384,7 @@ async function refresh() {
     `<div class="card"><div class="label">${c[0]}</div>` +
     `<div class="value ${c[3]}">${esc(c[1])}</div>` +
     `<div class="note">${esc(c[2])}</div></div>`).join("");
-  document.getElementById("services").innerHTML = d.services.map(s => {
+  document.getElementById("services").innerHTML = d.services.length ? d.services.map(s => {
     // 並び: タスク（名前）→ 説明 → ポート番号 → 状態など
     const badges = [];
     badges.push(s.running ? '<span class="badge run">稼働中</span>'
@@ -445,7 +406,8 @@ async function refresh() {
       `<div class="c-desc">${esc(s.desc)}</div>` +
       `<div class="c-port">${port}</div>` +
       `<div class="badges">${badges.join("")}</div></div>`;
-  }).join("");
+  }).join("") : '<div class="svc"><div class="c-desc">表示するサービスがありません。' +
+    'tmuxセッションを起動するか、server.py の KNOWN / EXTRA に自分のサービスを追加してください。</div></div>';
 }
 refresh();
 setInterval(refresh, 5000);
