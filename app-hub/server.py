@@ -120,7 +120,7 @@ DEFAULT_APPS = [
         "id": "music",
         "genre": "メディア",
         "name": "音楽プレイヤー",
-        "desc": "AQUOS本体で音楽を再生（Bluetooth出力対応）",
+        "desc": "Android端末で音楽を再生（Bluetooth出力対応）",
         "port": 8808,
         "path": "/",
         "gate": False,

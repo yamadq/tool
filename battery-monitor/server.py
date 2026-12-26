@@ -102,7 +102,7 @@ def load_battery_history(hours=24):
 
 
 def record_once():
-    """現在値をCSVへ1行追記する（旧 aquos_status.py の記録機能）。"""
+    """現在値をCSVへ1行追記する（旧ステータス記録機能）。"""
     exe = shutil.which("termux-battery-status")
     if not exe:
         return False
